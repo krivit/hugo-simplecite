@@ -1,16 +1,16 @@
 <!-- Load in the bib.json file as a page resource -->
 {{ $bibentries := "" }}
 {{ $bibfilePath := site.Params.bibliography | default "bib.json" }}
-{{ with resources.Get $bibfilePath }}
+{{ with try (resources.Get $bibfilePath) }}
     {{ with .Err }}
         {{ errorf "Could not parse bibliography file at %q. Encountered the following error:" $bibfilePath . }}
-    {{ else }}
+    {{ else with .Value }}
         {{ $bibentries = . | transform.Unmarshal }}
     {{ end }}
-{{ else with .Page.Parent.Resources.Get $bibfilePath }}
+{{ else with try (.Page.Parent.Resources.Get $bibfilePath) }}
     {{ with .Err }}
         {{ errorf "Could not parse bibliography file at %q. Encountered the following error:" $bibfilePath . }}
-    {{ else }}
+    {{ else with .Value }}
         {{ $bibentries = . | transform.Unmarshal }}
     {{ end }}
 {{ else }}
